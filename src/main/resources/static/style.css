@@ -1,0 +1,56 @@
+:root{--ink:#272d24;--leaf:#264f3b;--red:#a53621;--cream:#f8f6f0;--edge:#e5e2d9}
+body{background:var(--cream);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+.wrap{width:min(1190px,93%);margin:auto}
+header{background:#fffefb;border-bottom:1px solid var(--edge)}
+.bar,nav,#account,.line,.tools,.actions,.pills,.step,.logo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar,.line,.tools{justify-content:space-between}
+.bar{min-height:84px;padding:12px 0}
+a{text-decoration:none;color:inherit}
+.logo{font:bold 36px Georgia;color:var(--leaf);letter-spacing:-2px;gap:8px}
+nav a,.pills button,.quiet{color:#585d55;padding:9px 14px;border:0;background:transparent}
+nav a.active,.pills .active,button,.primary{background:var(--leaf);color:white}
+button,.primary,nav a{border:none;border-radius:30px;font-weight:600;cursor:pointer;padding:11px 20px;transition:.15s}
+nav a.active{background:#edf1e8;color:var(--leaf)}
+button:hover,.primary:hover,nav a:hover{filter:brightness(.91);box-shadow:0 0 0 2px #284a3526}
+button:disabled{opacity:.5;cursor:default}
+.hero{margin:28px 0 32px;padding:42px 5%;border-radius:24px;color:#fff9ed;background:linear-gradient(90deg,#183e30 0%,#183e30 34%,#183e30ef 41%,transparent 73%),url(1.jpg) right 52% / 65% auto no-repeat,#183e30}
+.hero h1{font-size:clamp(38px,5vw,68px);margin:7px 0 18px;line-height:1.04;letter-spacing:-2px}
+.hero button,.accent{background:#b74025}
+.over{font-size:11px;letter-spacing:2.5px;font-weight:bold;text-transform:uppercase;color:#e5ce9e}
+h1,h2,h3{font-family:Georgia,serif;font-weight:600;margin:0}
+h1{font-size:42px}h2{font-size:32px}h3{font-size:22px}
+.tools{margin:30px 0 20px}
+input,select,textarea{min-width:0;max-width:100%;border:1px solid #dcded6;border-radius:12px;background:white;padding:11px 14px;color:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #86a790}
+.pills{gap:7px;margin:12px 0 24px}
+.pills button,.soft,.step{background:white;border:1px solid var(--edge)}
+.soft,.step{color:var(--leaf)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.box,dialog{background:white;border:1px solid var(--edge);border-radius:19px;padding:22px;min-width:0;overflow-wrap:anywhere}
+.food{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.food img,.placeholder-img{width:100%;height:174px;object-fit:cover}
+.placeholder-img{display:grid;place-items:center;background:#e7ecd9;font:italic 36px Georgia;color:var(--leaf)}
+.food section{padding:18px;display:flex;flex-direction:column;flex:1}
+.food p{flex:1;margin:8px 0 16px;font-size:14px}
+p,small,.muted{color:#72766e}
+strong{font-size:19px}
+.food button,.step button{padding:6px 15px}
+main{padding-bottom:64px}
+dialog{width:min(440px,94%);padding:30px;color:inherit;max-height:90vh}
+dialog::backdrop{background:#0d1d16a6;backdrop-filter:blur(3px)}
+.close{position:absolute;top:10px;right:10px;color:#555;background:none;font-size:24px;padding:1px 10px}
+form,label,.stack{display:grid;gap:14px}
+label{gap:5px;font-size:14px;font-weight:600}
+form{margin-top:16px}
+.badge{background:#e5efdf;color:#315d3b;padding:8px 12px;border-radius:20px;font-size:13px}
+.warn{color:#a73520;background:#fbe9df}
+.err{color:var(--red)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:14px;padding:16px 24px;width:max-content;max-width:94%;box-shadow:0 6px 20px #0002}
+#toast.error{background:var(--red)}
+.split{display:grid;grid-template-columns:1.8fr 1fr;gap:22px;align-items:start}
+hr{border-color:#a9aa9f}
+.step{gap:9px;border-radius:30px}
+.step button{background:transparent;color:var(--leaf);font-size:20px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}nav{order:3;width:100%;gap:3px}nav a{padding:8px 10px}.split{grid-template-columns:1fr}}
+@media(max-width:750px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.hero{padding:26px 5%;background-size:cover,cover}.hero h1{font-size:35px}.food section,.box:not(.food){padding:14px}.food img{height:140px}.actions{gap:6px}.actions>*{max-width:100%}#account{gap:5px}#account a,#account button{padding:8px 12px}.tools{margin:20px 0}.logo{font-size:28px}}
+@media(max-width:450px){.grid{grid-template-columns:1fr}.food img{height:185px}.hero h1{font-size:30px}.hero{background-position:center}.pills button{padding:7px 10px}.bar{gap:6px}h1{font-size:32px}}

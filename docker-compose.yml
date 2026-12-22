@@ -1,0 +1,52 @@
+services:
+  database:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${DB_PASSWORD:-TavolaLocal2026!}"
+      TZ: Europe/Moscow
+    ports:
+      - "127.0.0.1:14330:1433"
+    volumes:
+      - restaurant-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q \"SELECT 1\""]
+      interval: 5s
+      timeout: 10s
+      retries: 40
+  database-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      SQLCMDPASSWORD: "${DB_PASSWORD:-TavolaLocal2026!}"
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd","-S","database","-U","sa","-C","-b","-Q","IF DB_ID('Restaurant') IS NULL CREATE DATABASE Restaurant"]
+  restaurant:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:sqlserver://database:1433;databaseName=Restaurant;encrypt=true;trustServerCertificate=true"
+      SPRING_DATASOURCE_USERNAME: sa
+      SPRING_DATASOURCE_PASSWORD: "${DB_PASSWORD:-TavolaLocal2026!}"
+      SERVER_ADDRESS: 0.0.0.0
+      TZ: Europe/Moscow
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      database-init:
+        condition: service_completed_successfully
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      target: build
+    command: ["mvn", "-B", "test"]
+    environment:
+      TEST_SERVER: database:1433
+      DB_PASSWORD: "${DB_PASSWORD:-TavolaLocal2026!}"
+    depends_on:
+      database:
+        condition: service_healthy
+volumes:
+  restaurant-data:
