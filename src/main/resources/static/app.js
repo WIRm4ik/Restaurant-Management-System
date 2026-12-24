@@ -39,7 +39,8 @@ function popup(title,fields,button,submit){
         b.disabled=true
         try{await submit(Object.fromEntries(new FormData(form)))}finally{b.disabled=false}
     }
-    modal.showModal()
+    if(!modal.open) modal.showModal()
+    else $('dialog input')?.focus()
 }
 function login(target='menu'){
     popup('Вход в Tavola',`
@@ -48,6 +49,27 @@ function login(target='menu'){
     <label>Демо-аккаунт<select onchange="this.form.email.value=this.value;this.form.password.value=this.value?'Demo123!':''">
     <option value="">Выберите роль для проверки</option><option value="ivan@mail.com">Клиент</option><option value="admin@restaurant.com">Администратор</option>
     <option value="manager@restaurant.com">Менеджер</option><option value="petr@restaurant.com">Официант</option></select></label>`,'Войти',x=>act('login',x,'Вход выполнен',target))
+    switchForm('Создать аккаунт',()=>register(target))
+}
+function switchForm(label,open){
+    const button=document.createElement('button')
+    button.className='quiet'
+    button.type='button'
+    button.textContent=label
+    button.onclick=open
+    $('dialog form').after(button)
+}
+function register(target='menu'){
+    popup('Регистрация',`
+    <label>Имя<input name="name" required maxlength="200" autocomplete="name"></label>
+    <label>Электронная почта<input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+    <label>Пароль<input type="password" name="password" required minlength="8" placeholder="Не менее 8 символов" autocomplete="new-password"></label>
+    <label>Повторите пароль<input type="password" name="confirmation" required autocomplete="new-password"></label>`,
+    'Зарегистрироваться',x=>{
+        if(x.password!==x.confirmation)return tell('Пароли не совпадают',true)
+        return act('register',x,'Аккаунт создан. Вы вошли как клиент',target)
+    })
+    switchForm('Уже есть аккаунт? Войти',()=>login(target))
 }
 async function refresh(){
     try{

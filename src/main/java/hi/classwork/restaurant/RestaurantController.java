@@ -26,6 +26,7 @@ public class RestaurantController {
 
     record Account(int id,String name,String role) {}
     record Login(String email,String password) {}
+    record Registration(String name,String email,String password,String confirmation) {}
     record Cart(int dish,int delta) {}
     record Checkout(int table,String method) {}
     record Update(int id,String status,int waiter) {}
@@ -52,6 +53,33 @@ public class RestaurantController {
         check(users.size()==1 && encoder.matches(input.password(),(String)users.get(0).get("PasswordHash")),fail);
         var row=users.get(0);
         Account user=new Account((int)row.get("UserID"),(String)row.get("FullName"),(String)row.get("RoleName"));
+        return startSession(user,request);
+    }
+
+    @PostMapping("/register")
+    public Account register(@RequestBody Registration input,HttpServletRequest request) {
+        String name=Objects.toString(input.name(),"").strip();
+        String email=Objects.toString(input.email(),"").strip().toLowerCase(Locale.ROOT);
+        String password=input.password();
+        check(!name.isBlank() && name.length()<=200,"Введите имя длиной до 200 символов");
+        check(email.length()<=200 && email.matches("[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+"),"Введите корректную почту");
+        check(password!=null && !password.isBlank() && password.codePointCount(0,password.length())>=8,
+              "Пароль должен содержать не менее 8 символов");
+        check(password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=72,"Пароль слишком длинный. Максимум 72 байта");
+        check(password.equals(input.confirmation()),"Пароли не совпадают");
+        try {
+            int id=db.queryForObject("""
+                INSERT INTO Users (FullName,Email,PasswordHash,RoleID)
+                OUTPUT INSERTED.UserID
+                SELECT ?,?,?,RoleID FROM Roles WHERE RoleName=N'Клиент'
+                """,Integer.class,name,email,encoder.encode(password));
+            return startSession(new Account(id,name,"Клиент"),request);
+        } catch (DuplicateKeyException e) {
+            throw new IllegalArgumentException("Эта почта уже зарегистрирована. Войдите в аккаунт");
+        }
+    }
+
+    private Account startSession(Account user,HttpServletRequest request) {
         if(request.getSession(false)!=null) request.getSession().invalidate();
         HttpSession session=request.getSession();
         session.setAttribute("user",user);

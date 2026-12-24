@@ -59,6 +59,23 @@ class ApiTest {
         call("checkout","{}",403);
     }
 
+    @Test void registration() throws Exception {
+        String input="""
+            {"name":"Антон","email":"New@Example.org","password":"Example123!",
+             "confirmation":"Example123!","role":"Администратор"}
+            """;
+        call("register",input.replace("New@Example.org","wrong"),400);
+        call("register",input.replace("Example123!","short"),400);
+        call("register",input.replaceFirst("Example123!","Other123!"),400);
+        var account=call("register",input,200);
+        assertEquals("Клиент",account.get("role").asText());
+        assertEquals(account,call("state",null,200).get("user"));
+        call("dishes","{}",403);
+        call("logout","{}",200);
+        call("register",input.replace("New@Example.org","new@example.org"),400);
+        assertEquals(account,call("login","{\"email\":\"new@example.org\",\"password\":\"Example123!\"}",200));
+    }
+
     @Test void importAndCheckout() throws Exception {
         call("login","{\"email\":\"admin@restaurant.com\",\"password\":\"Demo123!\"}",200);
         JsonNode state=call("state",null,200);
